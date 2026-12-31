@@ -1,0 +1,173 @@
+[
+  {
+    "id": "144f00bba501f4b2",
+    "type": "tab",
+    "label": "JusTVH · Gate simulation",
+    "disabled": false,
+    "info": "Manual demo; test mode; no actuator. Configure a test TV and token before use."
+  },
+  {
+    "id": "a3c8c563ac625538",
+    "type": "justvh",
+    "z": "144f00bba501f4b2",
+    "name": "JusTVH Gate",
+    "x": 465,
+    "y": 220,
+    "wires": [
+      [
+        "2f9f3f95c39b2a5b"
+      ],
+      [
+        "b98c88cfd025602b"
+      ]
+    ],
+    "tv": "",
+    "test": true,
+    "gate": true,
+    "house": true,
+    "side": false,
+    "confirm": true
+  },
+  {
+    "id": "2f9f3f95c39b2a5b",
+    "type": "debug",
+    "z": "144f00bba501f4b2",
+    "name": "TV result",
+    "x": 740,
+    "y": 130,
+    "wires": [],
+    "complete": "payload",
+    "targetType": "msg",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false
+  },
+  {
+    "id": "b98c88cfd025602b",
+    "type": "debug",
+    "z": "144f00bba501f4b2",
+    "name": "Approved ID only",
+    "x": 740,
+    "y": 220,
+    "wires": [],
+    "complete": "payload",
+    "targetType": "msg",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false
+  },
+  {
+    "id": "dd0dbc7e73727ad4",
+    "type": "inject",
+    "z": "144f00bba501f4b2",
+    "name": "Closed sensor",
+    "x": 155,
+    "y": 80,
+    "wires": [
+      [
+        "a3c8c563ac625538"
+      ]
+    ],
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "topic": "justvh/gate-observed",
+    "payload": "{\"state\": \"closed\", \"ready\": true, \"confirmed\": true, \"notice\": \"closed\"}",
+    "payloadType": "json",
+    "once": false,
+    "repeat": "",
+    "crontab": ""
+  },
+  {
+    "id": "b9d55d2176e7f43c",
+    "type": "inject",
+    "z": "144f00bba501f4b2",
+    "name": "Ring",
+    "x": 155,
+    "y": 140,
+    "wires": [
+      [
+        "a3c8c563ac625538"
+      ]
+    ],
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "topic": "justvh/ring",
+    "payload": "",
+    "payloadType": "str",
+    "once": false,
+    "repeat": "",
+    "crontab": ""
+  },
+  {
+    "id": "321dd9c2dafe0fb2",
+    "type": "inject",
+    "z": "144f00bba501f4b2",
+    "name": "Open sensor",
+    "x": 155,
+    "y": 200,
+    "wires": [
+      [
+        "a3c8c563ac625538"
+      ]
+    ],
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "topic": "justvh/gate-observed",
+    "payload": "{\"state\": \"open\", \"ready\": true, \"confirmed\": true, \"notice\": \"open\"}",
+    "payloadType": "json",
+    "once": false,
+    "repeat": "",
+    "crontab": ""
+  },
+  {
+    "id": "2f3e4c506d9d7d7a",
+    "type": "inject",
+    "z": "144f00bba501f4b2",
+    "name": "Dismiss",
+    "x": 155,
+    "y": 260,
+    "wires": [
+      [
+        "a3c8c563ac625538"
+      ]
+    ],
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "topic": "justvh/close",
+    "payload": "",
+    "payloadType": "str",
+    "once": false,
+    "repeat": "",
+    "crontab": ""
+  }
+]

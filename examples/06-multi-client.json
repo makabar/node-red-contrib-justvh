@@ -1,0 +1,174 @@
+[
+  {
+    "id": "360a575d84bb0744",
+    "type": "tab",
+    "label": "JusTVH · Multi TV",
+    "disabled": false,
+    "info": "Configure clients and tokens first. All receivers disabled by default; no real control. Manual injects only."
+  },
+  {
+    "id": "a6d0dd152538a2c5",
+    "type": "justvh-config",
+    "name": "Demo · Multi TV",
+    "clients": [
+      {
+        "id": "tv1",
+        "name": "Living room",
+        "host": "",
+        "port": 8765,
+        "groups": [
+          "home"
+        ],
+        "enabled": false,
+        "allowActions": false
+      },
+      {
+        "id": "tv2",
+        "name": "Bedroom",
+        "host": "",
+        "port": 8765,
+        "groups": [
+          "home"
+        ],
+        "enabled": false,
+        "allowActions": false
+      }
+    ],
+    "callbackPort": 1880
+  },
+  {
+    "id": "44d7260c083c532f",
+    "type": "inject",
+    "z": "360a575d84bb0744",
+    "name": "Nachricht an beide TVs",
+    "x": 180,
+    "y": 80,
+    "wires": [
+      [
+        "ed84778535d67472"
+      ]
+    ],
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "{\"icon\": \"info\", \"title\": \"JusTVH\", \"message\": \"Nachricht an beide Fernseher\", \"popupId\": \"demo_news\", \"mediaType\": \"text\", \"seconds\": 10}",
+    "payloadType": "json"
+  },
+  {
+    "id": "c9b4c4a3fa25dcd0",
+    "type": "inject",
+    "z": "360a575d84bb0744",
+    "name": "Health check",
+    "x": 180,
+    "y": 340,
+    "wires": [
+      [
+        "d1d6407d5db33ca7"
+      ]
+    ],
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "{}",
+    "payloadType": "json"
+  },
+  {
+    "id": "ed84778535d67472",
+    "type": "justvh-popup",
+    "z": "360a575d84bb0744",
+    "name": "Beide TVs",
+    "x": 480,
+    "y": 110,
+    "wires": [
+      [
+        "13e1c1f9e26e819c"
+      ],
+      [
+        "4d267898ac3b4433"
+      ]
+    ],
+    "config": "a6d0dd152538a2c5",
+    "targets": "all",
+    "selected": "",
+    "group": "",
+    "icon": "info",
+    "mediaType": "text",
+    "title": "JusTVH",
+    "message": "",
+    "messageSource": "payload",
+    "status": "",
+    "seconds": 20,
+    "severity": "info",
+    "stream": "",
+    "imageUrl": "",
+    "audio": false,
+    "aspect": "auto",
+    "actionMode": "none",
+    "actions": "[]",
+    "confirm": true
+  },
+  {
+    "id": "d1d6407d5db33ca7",
+    "type": "justvh-status",
+    "z": "360a575d84bb0744",
+    "name": "Health",
+    "x": 480,
+    "y": 340,
+    "wires": [
+      [
+        "13e1c1f9e26e819c"
+      ],
+      [
+        "4d267898ac3b4433"
+      ]
+    ],
+    "config": "a6d0dd152538a2c5",
+    "targets": "all",
+    "selected": "",
+    "group": ""
+  },
+  {
+    "id": "13e1c1f9e26e819c",
+    "type": "debug",
+    "z": "360a575d84bb0744",
+    "name": "Result / demo action",
+    "x": 750,
+    "y": 130,
+    "wires": [],
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg"
+  },
+  {
+    "id": "4d267898ac3b4433",
+    "type": "debug",
+    "z": "360a575d84bb0744",
+    "name": "Error / partial failure",
+    "x": 750,
+    "y": 220,
+    "wires": [],
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg"
+  }
+]

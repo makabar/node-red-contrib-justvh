@@ -1,0 +1,12 @@
+node_modules/
+.env*
+*.tgz
+*.log
+*.pem
+*.key
+*cred*.json
+flows*.json
+settings.js
+.config*.json
+.DS_Store
+coverage/

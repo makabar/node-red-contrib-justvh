@@ -1,0 +1,145 @@
+[
+  {
+    "id": "6d4046e770a1bd89",
+    "type": "tab",
+    "label": "JusTVH · Actions",
+    "disabled": false,
+    "info": "Configure clients and tokens first. All receivers disabled by default; no real control. Manual injects only."
+  },
+  {
+    "id": "759ad00e53ee6856",
+    "type": "justvh-config",
+    "name": "Demo · Actions",
+    "clients": [
+      {
+        "id": "tv1",
+        "name": "Living room",
+        "host": "",
+        "port": 8765,
+        "groups": [
+          "home"
+        ],
+        "enabled": false,
+        "allowActions": true
+      },
+      {
+        "id": "tv2",
+        "name": "Bedroom",
+        "host": "",
+        "port": 8765,
+        "groups": [
+          "home"
+        ],
+        "enabled": false,
+        "allowActions": true
+      }
+    ],
+    "callbackPort": 1880
+  },
+  {
+    "id": "592ddda335a59e4e",
+    "type": "inject",
+    "z": "6d4046e770a1bd89",
+    "name": "Bestätigung anzeigen",
+    "x": 180,
+    "y": 140,
+    "wires": [
+      [
+        "36d6dae90ebd9bc6"
+      ]
+    ],
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "{\"title\": \"JusTVH\", \"icon\": \"info\", \"popupId\": \"demo_buttons\", \"message\": \"Beispielmeldung bestätigen?\", \"mediaType\": \"text\", \"seconds\": 30}",
+    "payloadType": "json"
+  },
+  {
+    "id": "36d6dae90ebd9bc6",
+    "type": "justvh-popup",
+    "z": "6d4046e770a1bd89",
+    "name": "Interaktive Meldung",
+    "x": 480,
+    "y": 110,
+    "wires": [
+      [
+        "5126ecf123efaf7c"
+      ],
+      [
+        "f3a6e78249e895f1"
+      ]
+    ],
+    "config": "759ad00e53ee6856",
+    "targets": "all",
+    "selected": "",
+    "group": "",
+    "icon": "info",
+    "mediaType": "text",
+    "title": "JusTVH",
+    "message": "",
+    "messageSource": "payload",
+    "status": "",
+    "seconds": 20,
+    "severity": "info",
+    "stream": "",
+    "imageUrl": "",
+    "audio": false,
+    "aspect": "auto",
+    "actionMode": "static",
+    "actions": "[{\"id\": \"demo_ok\", \"label\": \"Gelesen\"}, {\"id\": \"demo_later\", \"label\": \"Später\"}]",
+    "confirm": true
+  },
+  {
+    "id": "8429dc8a20855857",
+    "type": "justvh-action",
+    "z": "6d4046e770a1bd89",
+    "name": "Bestätigung empfangen",
+    "x": 480,
+    "y": 420,
+    "wires": [
+      [
+        "5126ecf123efaf7c"
+      ]
+    ],
+    "config": "759ad00e53ee6856",
+    "prefix": "demo_buttons",
+    "actionIds": "demo_ok,demo_later"
+  },
+  {
+    "id": "5126ecf123efaf7c",
+    "type": "debug",
+    "z": "6d4046e770a1bd89",
+    "name": "Result / demo action",
+    "x": 750,
+    "y": 130,
+    "wires": [],
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg"
+  },
+  {
+    "id": "f3a6e78249e895f1",
+    "type": "debug",
+    "z": "6d4046e770a1bd89",
+    "name": "Error / partial failure",
+    "x": 750,
+    "y": 220,
+    "wires": [],
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg"
+  }
+]

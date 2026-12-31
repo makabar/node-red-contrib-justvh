@@ -1,0 +1,229 @@
+[
+  {
+    "id": "afcde01234567000",
+    "type": "tab",
+    "label": "JusTVH · Demo",
+    "disabled": false,
+    "info": "Local simulation. No actuator."
+  },
+  {
+    "id": "afcde01234567001",
+    "type": "inject",
+    "z": "afcde01234567000",
+    "name": "TV health",
+    "x": 155,
+    "y": 60,
+    "wires": [
+      [
+        "afcde01234567008"
+      ]
+    ],
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "topic": "justvh/health",
+    "payload": "",
+    "payloadType": "str",
+    "once": false,
+    "repeat": "",
+    "crontab": ""
+  },
+  {
+    "id": "afcde01234567002",
+    "type": "inject",
+    "z": "afcde01234567000",
+    "name": "Notification",
+    "x": 155,
+    "y": 110,
+    "wires": [
+      [
+        "afcde01234567008"
+      ]
+    ],
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "topic": "justvh/notify",
+    "payload": "Die Wäsche ist fertig.",
+    "payloadType": "str",
+    "once": false,
+    "repeat": "",
+    "crontab": ""
+  },
+  {
+    "id": "afcde01234567003",
+    "type": "inject",
+    "z": "afcde01234567000",
+    "name": "1 · Open sensor",
+    "x": 155,
+    "y": 160,
+    "wires": [
+      [
+        "afcde01234567008"
+      ]
+    ],
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "topic": "justvh/gate-observed",
+    "payload": "{\"state\": \"open\", \"ready\": true, \"notice\": \"open\", \"confirmed\": true}",
+    "payloadType": "json",
+    "once": false,
+    "repeat": "",
+    "crontab": ""
+  },
+  {
+    "id": "afcde01234567004",
+    "type": "inject",
+    "z": "afcde01234567000",
+    "name": "2 · Doorbell",
+    "x": 155,
+    "y": 210,
+    "wires": [
+      [
+        "afcde01234567008"
+      ]
+    ],
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "topic": "justvh/ring",
+    "payload": "",
+    "payloadType": "str",
+    "once": false,
+    "repeat": "",
+    "crontab": ""
+  },
+  {
+    "id": "afcde01234567005",
+    "type": "inject",
+    "z": "afcde01234567000",
+    "name": "3 · Closed sensor",
+    "x": 155,
+    "y": 260,
+    "wires": [
+      [
+        "afcde01234567008"
+      ]
+    ],
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "topic": "justvh/gate-observed",
+    "payload": "{\"state\": \"closed\", \"ready\": true, \"notice\": \"closed\", \"confirmed\": true}",
+    "payloadType": "json",
+    "once": false,
+    "repeat": "",
+    "crontab": ""
+  },
+  {
+    "id": "afcde01234567006",
+    "type": "inject",
+    "z": "afcde01234567000",
+    "name": "Dismiss",
+    "x": 155,
+    "y": 310,
+    "wires": [
+      [
+        "afcde01234567008"
+      ]
+    ],
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "topic": "justvh/close",
+    "payload": "",
+    "payloadType": "str",
+    "once": false,
+    "repeat": "",
+    "crontab": ""
+  },
+  {
+    "id": "afcde01234567008",
+    "type": "justvh",
+    "z": "afcde01234567000",
+    "name": "JusTVH Gate",
+    "x": 465,
+    "y": 220,
+    "wires": [
+      [
+        "afcde01234567009"
+      ],
+      [
+        "afcde01234567010"
+      ]
+    ],
+    "tv": "",
+    "test": true,
+    "gate": true,
+    "house": true,
+    "side": false,
+    "confirm": true
+  },
+  {
+    "id": "afcde01234567009",
+    "type": "debug",
+    "z": "afcde01234567000",
+    "name": "TV result",
+    "x": 740,
+    "y": 130,
+    "wires": [],
+    "complete": "payload",
+    "targetType": "msg",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false
+  },
+  {
+    "id": "afcde01234567010",
+    "type": "debug",
+    "z": "afcde01234567000",
+    "name": "Approved ID only",
+    "x": 740,
+    "y": 220,
+    "wires": [],
+    "complete": "payload",
+    "targetType": "msg",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false
+  }
+]

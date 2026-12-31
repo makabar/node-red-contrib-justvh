@@ -1,0 +1,41 @@
+{
+  "name": "node-red-contrib-justvh",
+  "version": "0.5.2",
+  "description": "JusTVH for multiple TVs: notifications, media, updates, one-time actions and gate status",
+  "license": "MIT",
+  "keywords": [
+    "node-red",
+    "justvh",
+    "android-tv",
+    "notifications"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "node-red": {
+    "version": ">=4.0.0",
+    "nodes": {
+      "justvh": "justvh.js"
+    }
+  },
+  "files": [
+    "justvh.js",
+    "bridge.js",
+    "justvh.html",
+    "examples/*.json",
+    "examples/README.md",
+    "docs",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md",
+    "SECURITY.md",
+    "gate.js",
+    "lib",
+    "locales",
+    "README.de.md",
+    "test"
+  ],
+  "scripts": {
+    "test": "node --test"
+  }
+}

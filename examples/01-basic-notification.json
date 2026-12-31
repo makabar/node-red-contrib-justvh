@@ -1,0 +1,89 @@
+[
+  {
+    "id": "c79b9baacb5a62d8",
+    "type": "tab",
+    "label": "JusTVH · Notification",
+    "disabled": false,
+    "info": "Manual demo; test mode; no actuator. Configure a test TV and token before use."
+  },
+  {
+    "id": "63d597868966487f",
+    "type": "justvh",
+    "z": "c79b9baacb5a62d8",
+    "name": "JusTVH Gate",
+    "x": 465,
+    "y": 220,
+    "wires": [
+      [
+        "d53b04d299fbe259"
+      ],
+      [
+        "60e899258ecd58b5"
+      ]
+    ],
+    "tv": "",
+    "test": true,
+    "gate": true,
+    "house": true,
+    "side": false,
+    "confirm": true
+  },
+  {
+    "id": "d53b04d299fbe259",
+    "type": "debug",
+    "z": "c79b9baacb5a62d8",
+    "name": "TV result",
+    "x": 740,
+    "y": 130,
+    "wires": [],
+    "complete": "payload",
+    "targetType": "msg",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false
+  },
+  {
+    "id": "60e899258ecd58b5",
+    "type": "debug",
+    "z": "c79b9baacb5a62d8",
+    "name": "Approved ID only",
+    "x": 740,
+    "y": 220,
+    "wires": [],
+    "complete": "payload",
+    "targetType": "msg",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false
+  },
+  {
+    "id": "caaf26b90fef7dc1",
+    "type": "inject",
+    "z": "c79b9baacb5a62d8",
+    "name": "Send text",
+    "x": 155,
+    "y": 80,
+    "wires": [
+      [
+        "63d597868966487f"
+      ]
+    ],
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "topic": "justvh/notify",
+    "payload": "{\"title\": \"Demo\", \"message\": \"Hello from Node-RED\", \"seconds\": 10}",
+    "payloadType": "json",
+    "once": false,
+    "repeat": "",
+    "crontab": ""
+  }
+]

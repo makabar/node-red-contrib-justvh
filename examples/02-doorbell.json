@@ -1,0 +1,212 @@
+[
+  {
+    "id": "8fd7e4d9a44afe6d",
+    "type": "tab",
+    "label": "JusTVH · Doorbell camera",
+    "disabled": false,
+    "info": "Configure clients and tokens first. All receivers disabled by default; no real control. Manual injects only."
+  },
+  {
+    "id": "648149ebc0eb2f3e",
+    "type": "justvh-config",
+    "name": "Demo · Doorbell camera",
+    "clients": [
+      {
+        "id": "tv1",
+        "name": "Living room",
+        "host": "",
+        "port": 8765,
+        "groups": [
+          "home"
+        ],
+        "enabled": false,
+        "allowActions": true
+      },
+      {
+        "id": "tv2",
+        "name": "Bedroom",
+        "host": "",
+        "port": 8765,
+        "groups": [
+          "home"
+        ],
+        "enabled": false,
+        "allowActions": true
+      }
+    ],
+    "callbackPort": 1880
+  },
+  {
+    "id": "0035544ff214618c",
+    "type": "inject",
+    "z": "8fd7e4d9a44afe6d",
+    "name": "Camera / actions (demo)",
+    "x": 180,
+    "y": 140,
+    "wires": [
+      [
+        "bb1e0e55d5a59f60"
+      ]
+    ],
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "{\"icon\": \"doorbell\", \"title\": \"Pforte\", \"message\": \"Demo: no relay\", \"status\": \"Tor: geschlossen (Demo)\", \"popupId\": \"demo_gate\", \"mediaType\": \"video\", \"stream\": \"rtsp://camera.invalid/live\", \"aspect\": \"4:3\", \"seconds\": 30, \"actions\": [{\"id\": \"demogate\", \"label\": \"Tor öffnen (Demo)\"}, {\"id\": \"demodoor\", \"label\": \"Pforte (Demo)\"}]}",
+    "payloadType": "json"
+  },
+  {
+    "id": "391567bfead5ba78",
+    "type": "inject",
+    "z": "8fd7e4d9a44afe6d",
+    "name": "Status update / revoke",
+    "x": 190,
+    "y": 220,
+    "wires": [
+      [
+        "cd3d7f06ec512483"
+      ]
+    ],
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "{\"popupId\": \"demo_gate\", \"status\": \"Tor: geöffnet (Demo)\", \"message\": \"Status aktualisiert\"}",
+    "payloadType": "json"
+  },
+  {
+    "id": "b9ed1dba99938ab3",
+    "type": "inject",
+    "z": "8fd7e4d9a44afe6d",
+    "name": "Close demo popup",
+    "x": 190,
+    "y": 260,
+    "wires": [
+      [
+        "cd3d7f06ec512483"
+      ]
+    ],
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "{\"popupId\": \"demo_gate\", \"kind\": \"close\"}",
+    "payloadType": "json"
+  },
+  {
+    "id": "bb1e0e55d5a59f60",
+    "type": "justvh-popup",
+    "z": "8fd7e4d9a44afe6d",
+    "name": "Popup · dynamic",
+    "x": 480,
+    "y": 110,
+    "wires": [
+      [
+        "3080a111ce84f610"
+      ],
+      [
+        "ed9a54be266bdd0a"
+      ]
+    ],
+    "config": "648149ebc0eb2f3e",
+    "targets": "all",
+    "selected": "",
+    "group": "",
+    "icon": "info",
+    "mediaType": "dynamic",
+    "title": "JusTVH",
+    "message": "",
+    "messageSource": "payload",
+    "status": "",
+    "seconds": 20,
+    "severity": "info",
+    "stream": "",
+    "imageUrl": "",
+    "audio": false,
+    "aspect": "auto",
+    "actionMode": "dynamic",
+    "actions": "[]",
+    "confirm": true
+  },
+  {
+    "id": "cd3d7f06ec512483",
+    "type": "justvh-update",
+    "z": "8fd7e4d9a44afe6d",
+    "name": "Update / close",
+    "x": 480,
+    "y": 240,
+    "wires": [
+      [
+        "3080a111ce84f610"
+      ],
+      [
+        "ed9a54be266bdd0a"
+      ]
+    ],
+    "config": "648149ebc0eb2f3e"
+  },
+  {
+    "id": "5650323a4775ad5f",
+    "type": "justvh-action",
+    "z": "8fd7e4d9a44afe6d",
+    "name": "Demo actions → debug only",
+    "x": 480,
+    "y": 420,
+    "wires": [
+      [
+        "3080a111ce84f610"
+      ]
+    ],
+    "config": "648149ebc0eb2f3e",
+    "prefix": "demo_",
+    "actionIds": "demogate,demodoor"
+  },
+  {
+    "id": "3080a111ce84f610",
+    "type": "debug",
+    "z": "8fd7e4d9a44afe6d",
+    "name": "Result / demo action",
+    "x": 750,
+    "y": 130,
+    "wires": [],
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg"
+  },
+  {
+    "id": "ed9a54be266bdd0a",
+    "type": "debug",
+    "z": "8fd7e4d9a44afe6d",
+    "name": "Error / partial failure",
+    "x": 750,
+    "y": 220,
+    "wires": [],
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg"
+  }
+]

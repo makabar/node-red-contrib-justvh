@@ -1,0 +1,148 @@
+<script type="text/javascript">
+(function(){
+    const tr=(node,key)=>node._('justvh.'+key);
+    const randomID=()=> 'c_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8);
+    const cfgLabel=function(){return this.name||'JusTVH Clients';};
+    RED.nodes.registerType('justvh-config',{
+        category:'config',defaults:{name:{value:'JusTVH Clients'},clients:{value:[],required:true,validate:function(v){return Array.isArray(v)&&v.length>0&&v.every(c=>c.id&&c.name&&(c.host||c.enabled===false)&&Number(c.port)>0);}},callbackPort:{value:1880,required:true,validate:RED.validators.number()}},credentials:{tokens:{type:'password'}},label:cfgLabel,
+        oneditprepare:function(){
+            const node=this;
+            // Do not request deployed secrets back from the runtime.
+            const saved=!!node.credentials?.has_tokens;
+            $('#justvh-replace').prop('checked',!saved).prop('disabled',!saved);
+            $('#justvh-replace').on('change',function(){
+                $('.justvh-token').prop('disabled',!this.checked).val('');
+            });
+            const list=$('#node-config-client-list');list.editableList({removable:true,sortable:true,addButton:tr(node,'addClient'),height:Math.min(530, Math.max(300, window.innerHeight-470)),addItem:function(container,i,data){
+                const c=data||{};container.css({padding:'8px 4px'});const field=(label,cls,value,opts={})=>{const row=$('<div>').css({display:'flex',alignItems:'center',gap:'8px',marginBottom:'5px'}).appendTo(container);$('<label>').css({width:'92px',flexShrink:0}).text(label).appendTo(row);const input=$('<input>').attr({...opts,class:cls}).css({width:'calc(100% - 108px)'}).val(value??'').appendTo(row);return input;};
+                container.data('clientId',c.id||randomID());field(tr(node,'clientName'),'justvh-name',c.name||'');field('IP','justvh-host',c.host||'',{placeholder:'192.168.1.100'});field('Port','justvh-port',c.port||8765,{type:'number',min:1,max:65535});field('Token','justvh-token','',{type:'password',autocomplete:'new-password',disabled:!$("#justvh-replace").prop("checked")});field(tr(node,'groups'),'justvh-groups',Array.isArray(c.groups)?c.groups.join(', '):c.groups||'');
+                for(const [cls,txt,on] of [['justvh-enabled',tr(node,'enabled'),c.enabled!==false],['justvh-allow',tr(node,'allowActions'),c.allowActions!==false]]){const lab=$('<label>').css({display:'inline-flex',width:'auto',alignItems:'center',gap:'6px',marginRight:'12px'}).appendTo(container);$('<input type="checkbox">').addClass(cls).css({margin:0,width:'auto'}).prop('checked',on).appendTo(lab);lab.append(document.createTextNode(txt));}
+            }});(node.clients||[]).forEach(c=>list.editableList('addItem',c));if(!(node.clients||[]).length)list.editableList('addItem',{});
+        },
+        oneditsave:function(){
+            const data=[],tokens=Object.create(null),old=new Map((this.clients||[]).map(c=>[c.id,c]));
+            let changedDestination=false;
+            $('#node-config-client-list').editableList('items').each(function(){
+                const e=$(this),id=e.data('clientId'),host=e.find('.justvh-host').val().trim();
+                const port=Number(e.find('.justvh-port').val()),prev=old.get(id);
+                if(prev && (prev.host!==host||Number(prev.port||8765)!==port))changedDestination=true;
+                data.push({id,name:e.find('.justvh-name').val().trim(),host,port,
+                    groups:e.find('.justvh-groups').val().split(',').map(s=>s.trim()).filter(Boolean),
+                    enabled:e.find('.justvh-enabled').prop('checked'),allowActions:e.find('.justvh-allow').prop('checked')});
+                const token=e.find('.justvh-token').val();
+                if(token)tokens[id]={host,port,token};
+            });
+            this.clients=data;
+            const field=$('#node-config-input-tokens');
+            if($('#justvh-replace').prop('checked'))field.val(Object.keys(tokens).length?JSON.stringify(tokens):'');
+            else if(changedDestination){
+                field.val('');
+                RED.notify(tr(this,'cleared'),'warning');
+            }
+            // Otherwise retain Node-RED's password sentinel, including on a label edit.
+        }
+    });
+    function targetDefaults(){return {targets:{value:'all'},selected:{value:''},group:{value:''}};}
+    function targets(node){const conf=$('#node-input-config'),sel=$('#node-input-targets'),field=$('#node-input-selected-view');let wanted=String(node.selected||'').split(',').filter(Boolean);
+        function refresh(){const stored=RED.nodes.node(conf.val());const clients=stored&&stored.clients||[];field.empty();for(const c of clients){const label=$('<label>').css({display:'block',width:'auto',margin:'3px 0'}).appendTo(field);$('<input type="checkbox">').css({width:'auto',marginRight:'8px'}).val(c.id).prop('checked',wanted.includes(c.id)).appendTo(label);label.append(document.createTextNode(c.name+' ('+c.host+')'));}if(!clients.length)$('<span>').text(tr(node,'noClients')).appendTo(field);}
+        function visibility(){$('.justvh-selected').toggle(sel.val()==='selected');$('.justvh-group').toggle(sel.val()==='group');}
+        field.on('change','input',()=>{wanted=field.find('input:checked').map(function(){return $(this).val();}).get();$('#node-input-selected').val(wanted.join(','));});conf.on('change',()=>refresh());sel.on('change',visibility);refresh();visibility();
+    }
+    function standard(type,extra,prepare,save){RED.nodes.registerType(type,{category:'JusTVH',color:'#82aac4',defaults:{name:{value:''},config:{value:'',type:'justvh-config',required:true},...extra},inputs:1,outputs:2,icon:'font-awesome/fa-television',label:function(){return this.name||type.replace('justvh-','JusTVH ');},outputLabels:function(i){return i===0?'OK':'Error / partial failure';},oneditprepare:prepare,oneditsave:save});}
+    standard('justvh-popup',{...targetDefaults(),icon:{value:'info'},mediaType:{value:'text'},title:{value:'Smart Home'},message:{value:''},messageSource:{value:'payload'},status:{value:''},seconds:{value:20,required:true,validate:RED.validators.number()},severity:{value:'info'},stream:{value:''},imageUrl:{value:''},audio:{value:false},aspect:{value:'auto'},actionMode:{value:'none'},actions:{value:'[]'},confirm:{value:true}},function(){const node=this;targets(node);const media=$('#node-input-mediaType'),action=$('#node-input-actionMode');function show(){const v=media.val();$('.justvh-video').toggle(v==='video'||v==='dynamic');$('.justvh-image').toggle(v==='image'||v==='video'||v==='dynamic');$('.justvh-static-actions').toggle(action.val()==='static');$('.justvh-confirm').toggle(action.val()!=='none');}media.on('change',show);action.on('change',show);
+        const list=$('#node-input-action-list');let values=[];try{values=JSON.parse(node.actions||'[]');}catch{};list.editableList({removable:true,sortable:true,addButton:tr(node,'addAction'),height:180,addItem:function(container,i,data){const c=data||{};container.css({display:'flex',gap:'8px',alignItems:'center'});$('<input>').attr({class:'justvh-action-id',placeholder:'action_id',maxlength:32}).css({width:'42%',minWidth:0}).val(c.id||'').appendTo(container);$('<input>').attr({class:'justvh-action-label',placeholder:tr(node,'label'),maxlength:42}).css({width:'55%',minWidth:0}).val(c.label||'').appendTo(container);}});values.forEach(c=>list.editableList('addItem',c));show();},function(){const a=[];$('#node-input-action-list').editableList('items').each(function(){const e=$(this);a.push({id:e.find('.justvh-action-id').val().trim(),label:e.find('.justvh-action-label').val().trim()});});$('#node-input-actions').val(JSON.stringify(a));});
+    standard('justvh-update',{},undefined);
+    standard('justvh-status',targetDefaults(),function(){targets(this);});
+    RED.nodes.registerType('justvh-action',{category:'JusTVH',color:'#82aac4',defaults:{name:{value:''},config:{value:'',type:'justvh-config',required:true},prefix:{value:''},actionIds:{value:''}},inputs:0,outputs:1,icon:'font-awesome/fa-hand-o-up',label:function(){return this.name||'JusTVH Action';}});
+})();
+</script>
+<script type="text/html" data-template-name="justvh-config">
+    <div class="form-row"><label for="node-config-input-name" data-i18n="justvh.name"></label><input id="node-config-input-name"></div>
+    <div class="form-row"><label for="node-config-input-callbackPort" data-i18n="justvh.callbackPort"></label><input type="number" id="node-config-input-callbackPort" min="1" max="65535"></div>
+    <div class="form-row"><label style="width:auto"><input id="justvh-replace" type="checkbox" style="width:auto"> <span data-i18n="justvh.replace"></span></label></div>
+    <div class="form-row"><input type="hidden" id="node-config-input-tokens"><ol id="node-config-client-list"></ol></div>
+    <div class="form-tips" data-i18n="justvh.configTip"></div>
+</script>
+<script type="text/html" data-template-name="justvh-popup">
+<div class="form-row "><label style="overflow-wrap:anywhere;box-sizing:border-box;padding-right:6px" for="node-input-name" data-i18n="justvh.name"></label><input id="node-input-name" type="text" ></div>
+<div class="form-row "><label style="overflow-wrap:anywhere;box-sizing:border-box;padding-right:6px" for="node-input-config" data-i18n="justvh.clients"></label><input id="node-input-config"></div>
+<div class="form-row "><label style="overflow-wrap:anywhere;box-sizing:border-box;padding-right:6px" for="node-input-targets" data-i18n="justvh.recipients"></label><select id="node-input-targets"><option value="all" data-i18n="justvh.all"></option><option value="selected" data-i18n="justvh.selected"></option><option value="group" data-i18n="justvh.group"></option><option value="dynamic" data-i18n="justvh.dynamic"></option></select></div>
+<div class="form-row justvh-selected"><label data-i18n="justvh.clients"></label><div id="node-input-selected-view" style="display:inline-block;width:70%"></div><input type="hidden" id="node-input-selected"></div>
+<div class="form-row justvh-group"><label style="overflow-wrap:anywhere;box-sizing:border-box;padding-right:6px" for="node-input-group" data-i18n="justvh.group"></label><input id="node-input-group" type="text" placeholder="Home"></div>
+<div class="form-row "><label style="overflow-wrap:anywhere;box-sizing:border-box;padding-right:6px" for="node-input-icon" data-i18n="justvh.messageType"></label><select id="node-input-icon"><option value="doorbell" data-i18n="justvh.doorbell"></option><option value="laundry" data-i18n="justvh.laundry"></option><option value="garage" data-i18n="justvh.garage"></option><option value="door" data-i18n="justvh.door"></option><option value="water" data-i18n="justvh.water"></option><option value="alarm" data-i18n="justvh.alarm"></option><option value="dishwasher" data-i18n="justvh.dishwasher"></option><option value="thermometer" data-i18n="justvh.thermometer"></option><option value="battery" data-i18n="justvh.battery"></option><option value="car" data-i18n="justvh.car"></option><option value="package" data-i18n="justvh.package"></option><option value="weather" data-i18n="justvh.weather"></option><option value="light" data-i18n="justvh.light"></option><option value="energy" data-i18n="justvh.energy"></option><option value="server" data-i18n="justvh.server"></option><option value="info" data-i18n="justvh.info"></option></select></div>
+<div class="form-row "><label style="overflow-wrap:anywhere;box-sizing:border-box;padding-right:6px" for="node-input-mediaType" data-i18n="justvh.media"></label><select id="node-input-mediaType"><option value="text" data-i18n="justvh.text"></option><option value="image" data-i18n="justvh.image"></option><option value="video" data-i18n="justvh.video"></option><option value="dynamic" data-i18n="justvh.dynamic"></option></select></div>
+<div class="form-row "><label style="overflow-wrap:anywhere;box-sizing:border-box;padding-right:6px" for="node-input-title" data-i18n="justvh.title"></label><input id="node-input-title" type="text" ></div>
+<div class="form-row "><label style="overflow-wrap:anywhere;box-sizing:border-box;padding-right:6px" for="node-input-messageSource" data-i18n="justvh.messageSource"></label><select id="node-input-messageSource"><option value="payload" data-i18n="justvh.payload"></option><option value="fixed" data-i18n="justvh.fixed"></option></select></div>
+<div class="form-row "><label style="overflow-wrap:anywhere;box-sizing:border-box;padding-right:6px" for="node-input-message" data-i18n="justvh.message"></label><textarea id="node-input-message" rows="2" style="width:70%"></textarea></div>
+<div class="form-row "><label style="overflow-wrap:anywhere;box-sizing:border-box;padding-right:6px" for="node-input-status" data-i18n="justvh.status"></label><input id="node-input-status" type="text" ></div>
+<div class="form-row justvh-video"><label style="overflow-wrap:anywhere;box-sizing:border-box;padding-right:6px" for="node-input-stream" data-i18n="justvh.stream"></label><input id="node-input-stream" type="text" placeholder="rtsp://…"></div>
+<div class="form-row justvh-video"><label style="overflow-wrap:anywhere;box-sizing:border-box;padding-right:6px" for="node-input-aspect" data-i18n="justvh.aspect"></label><select id="node-input-aspect"><option value="auto" data-i18n="justvh.auto"></option><option value="4:3" data-i18n="justvh.ratio43"></option><option value="16:9" data-i18n="justvh.ratio169"></option></select></div>
+<div class="form-row justvh-video"><label style="overflow-wrap:anywhere;box-sizing:border-box;padding-right:6px" for="node-input-audio" data-i18n="justvh.audio"></label><input id="node-input-audio" type="checkbox" style="width:auto" ></div>
+<div class="form-row justvh-image"><label style="overflow-wrap:anywhere;box-sizing:border-box;padding-right:6px" for="node-input-imageUrl" data-i18n="justvh.imageUrl"></label><input id="node-input-imageUrl" type="text" ></div>
+<div class="form-row "><label style="overflow-wrap:anywhere;box-sizing:border-box;padding-right:6px" for="node-input-seconds" data-i18n="justvh.seconds"></label><input id="node-input-seconds" type="number" min="2" max="300"></div>
+<div class="form-row "><label style="overflow-wrap:anywhere;box-sizing:border-box;padding-right:6px" for="node-input-severity" data-i18n="justvh.severity"></label><select id="node-input-severity"><option value="info" data-i18n="justvh.info"></option><option value="warning" data-i18n="justvh.warning"></option><option value="critical" data-i18n="justvh.critical"></option></select></div>
+<div class="form-row "><label style="overflow-wrap:anywhere;box-sizing:border-box;padding-right:6px" for="node-input-actionMode" data-i18n="justvh.actionMode"></label><select id="node-input-actionMode"><option value="none" data-i18n="justvh.none"></option><option value="static" data-i18n="justvh.static"></option><option value="dynamic" data-i18n="justvh.dynamic"></option></select></div>
+<div class="form-row justvh-static-actions"><input type="hidden" id="node-input-actions"><ol id="node-input-action-list"></ol></div>
+<div class="form-row justvh-confirm"><label style="overflow-wrap:anywhere;box-sizing:border-box;padding-right:6px" for="node-input-confirm" data-i18n="justvh.confirm"></label><input id="node-input-confirm" type="checkbox" style="width:auto" ></div>
+<div class="form-tips" data-i18n="justvh.popupTip"></div>
+</script>
+<script type="text/html" data-template-name="justvh-update">
+<div class="form-row "><label style="overflow-wrap:anywhere;box-sizing:border-box;padding-right:6px" for="node-input-name" data-i18n="justvh.name"></label><input id="node-input-name" type="text" ></div>
+<div class="form-row "><label style="overflow-wrap:anywhere;box-sizing:border-box;padding-right:6px" for="node-input-config" data-i18n="justvh.clients"></label><input id="node-input-config"></div>
+<div class="form-tips" data-i18n="justvh.updateTip"></div></script>
+<script type="text/html" data-template-name="justvh-status">
+<div class="form-row "><label style="overflow-wrap:anywhere;box-sizing:border-box;padding-right:6px" for="node-input-name" data-i18n="justvh.name"></label><input id="node-input-name" type="text" ></div>
+<div class="form-row "><label style="overflow-wrap:anywhere;box-sizing:border-box;padding-right:6px" for="node-input-config" data-i18n="justvh.clients"></label><input id="node-input-config"></div>
+<div class="form-row "><label style="overflow-wrap:anywhere;box-sizing:border-box;padding-right:6px" for="node-input-targets" data-i18n="justvh.recipients"></label><select id="node-input-targets"><option value="all" data-i18n="justvh.all"></option><option value="selected" data-i18n="justvh.selected"></option><option value="group" data-i18n="justvh.group"></option><option value="dynamic" data-i18n="justvh.dynamic"></option></select></div>
+<div class="form-row justvh-selected"><label data-i18n="justvh.clients"></label><div id="node-input-selected-view" style="display:inline-block;width:70%"></div><input type="hidden" id="node-input-selected"></div>
+<div class="form-row justvh-group"><label style="overflow-wrap:anywhere;box-sizing:border-box;padding-right:6px" for="node-input-group" data-i18n="justvh.group"></label><input id="node-input-group" type="text" placeholder="Home"></div>
+</script>
+<script type="text/html" data-template-name="justvh-action">
+<div class="form-row "><label style="overflow-wrap:anywhere;box-sizing:border-box;padding-right:6px" for="node-input-name" data-i18n="justvh.name"></label><input id="node-input-name" type="text" ></div>
+<div class="form-row "><label style="overflow-wrap:anywhere;box-sizing:border-box;padding-right:6px" for="node-input-config" data-i18n="justvh.clients"></label><input id="node-input-config"></div>
+<div class="form-row "><label style="overflow-wrap:anywhere;box-sizing:border-box;padding-right:6px" for="node-input-prefix" data-i18n="justvh.prefix"></label><input id="node-input-prefix" type="text" ></div>
+<div class="form-row "><label style="overflow-wrap:anywhere;box-sizing:border-box;padding-right:6px" for="node-input-actionIds" data-i18n="justvh.actionIds"></label><input id="node-input-actionIds" type="text" placeholder="gate_open, pforte_open"></div>
+<div class="form-tips" data-i18n="justvh.actionTip"></div></script>
+<script type="text/html" data-help-name="justvh-config"><p>Central client list: set name, private IPv4 address, port and token per client. Tokens are separate credentials. Callback port is the Node-RED HTTP port.</p></script>
+<script type="text/html" data-help-name="justvh-popup"><p>Send text, image or video to selected clients. Configure defaults or use msg.payload with title, message, status, icon, seconds, severity, stream, image, imageUrl, actions, popupId. Outputs: success, failure/partial failure. Use msg.clients for dynamic recipients.</p></script>
+<script type="text/html" data-help-name="justvh-update"><p>Input msg.popupId or msg.payload.popupId; payload: {kind:"update", message, status, actions} or {kind:"close"}. Only the current matching popup is modified. An update without actions revokes existing action permissions.</p></script>
+<script type="text/html" data-help-name="justvh-status"><p>Input triggers authenticated GET /health for chosen clients. Output includes HTTP results; requires JusTVH 0.4.5b42 or later.</p></script>
+<script type="text/html" data-help-name="justvh-action"><p>Outputs authenticated, single-use remote actions (msg.topic is action ID, msg.popupId, msg.clientId, msg.actionContext). Filter by popup ID prefix and/or action IDs. Exactly one receiver must match. Connect to your own device state checks; never route arbitrary topics directly to physical equipment.</p></script>
+
+<script type="text/javascript">
+RED.nodes.registerType('justvh',{
+    category:'JusTVH', color:'#9fcfee', icon:'font-awesome/fa-television',
+    inputs:1, outputs:2, outputLabels:['TV result','Approved action'],
+    defaults:{
+        name:{value:''},tv:{value:'',required:true},
+        test:{value:true},gate:{value:false},side:{value:false},
+        house:{value:false},confirm:{value:false}
+    },
+    credentials:{token:{type:'password'},camera:{type:'password'}},
+    oneditprepare:function(){
+        $('#node-input-tv').on('input',function(){
+            $('#node-input-token,#node-input-camera').val('');
+        });
+    },
+    label:function(){return this.name||'JusTVH Gate';}
+});
+</script>
+<script type="text/html" data-template-name="justvh">
+    <div class="form-row"><label style="overflow-wrap:anywhere;box-sizing:border-box;padding-right:6px" for="node-input-name">Name</label><input id="node-input-name" type="text"></div>
+    <div class="form-row"><label style="overflow-wrap:anywhere;box-sizing:border-box;padding-right:6px" for="node-input-tv">TV IPv4</label><input id="node-input-tv" type="text" autocomplete="off"></div>
+    <div class="form-row"><label style="overflow-wrap:anywhere;box-sizing:border-box;padding-right:6px" for="node-input-token">TV token</label><input id="node-input-token" type="password" autocomplete="new-password"></div>
+    <div class="form-row"><label style="overflow-wrap:anywhere;box-sizing:border-box;padding-right:6px" for="node-input-camera">Camera URL</label><input id="node-input-camera" type="password" autocomplete="new-password" placeholder="Optional · LAN IPv4"></div>
+    <div class="form-row"><label style="overflow-wrap:anywhere;box-sizing:border-box;padding-right:6px" for="node-input-test">Test only</label><input id="node-input-test" type="checkbox" style="width:auto"> No approved actions</div>
+    <div class="form-row"><label style="overflow-wrap:anywhere;box-sizing:border-box;padding-right:6px" for="node-input-gate">Gate</label><input id="node-input-gate" type="checkbox" style="width:auto"> Confirmed state required</div>
+    <div class="form-row"><label style="overflow-wrap:anywhere;box-sizing:border-box;padding-right:6px" for="node-input-side">Side gate</label><input id="node-input-side" type="checkbox" style="width:auto"></div>
+    <div class="form-row"><label style="overflow-wrap:anywhere;box-sizing:border-box;padding-right:6px" for="node-input-house">Front door</label><input id="node-input-house" type="checkbox" style="width:auto"></div>
+    <div class="form-row"><label style="overflow-wrap:anywhere;box-sizing:border-box;padding-right:6px" for="node-input-confirm">Second OK</label><input id="node-input-confirm" type="checkbox" style="width:auto" style="width:auto"> Optional confirmation</div>
+</script>
+<script type="text/html" data-help-name="justvh">
+    <p>Use a trusted private network only. No TLS on the event or callback connection.</p>
+    <p>Send <code>justvh/health</code>, <code>justvh/notify</code> (string), <code>justvh/ring</code>,
+    <code>justvh/gate-observed</code> (object) or <code>justvh/close</code> as msg.topic.</p>
+    <p>The runtime registers POST /justvh/v2/action automatically. Do not duplicate the route.
+    Output 1 reports transport status. Output 2 emits approved action IDs only when Test only is disabled.
+    Never connect raw callbacks to actuators. See the included flow and manuals.</p>
+</script>

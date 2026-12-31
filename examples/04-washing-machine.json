@@ -1,0 +1,145 @@
+[
+  {
+    "id": "cf0897f9fb120494",
+    "type": "tab",
+    "label": "JusTVH · Laundry",
+    "disabled": false,
+    "info": "Manual demo; test mode; no actuator. Configure a test TV and token before use."
+  },
+  {
+    "id": "986ba72fa8758dec",
+    "type": "justvh",
+    "z": "cf0897f9fb120494",
+    "name": "JusTVH Gate",
+    "x": 465,
+    "y": 220,
+    "wires": [
+      [
+        "9a8d0f0b5f7624b2"
+      ],
+      [
+        "360a9bade334c889"
+      ]
+    ],
+    "tv": "",
+    "test": true,
+    "gate": true,
+    "house": true,
+    "side": false,
+    "confirm": true
+  },
+  {
+    "id": "9a8d0f0b5f7624b2",
+    "type": "debug",
+    "z": "cf0897f9fb120494",
+    "name": "TV result",
+    "x": 740,
+    "y": 130,
+    "wires": [],
+    "complete": "payload",
+    "targetType": "msg",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false
+  },
+  {
+    "id": "360a9bade334c889",
+    "type": "debug",
+    "z": "cf0897f9fb120494",
+    "name": "Approved ID only",
+    "x": 740,
+    "y": 220,
+    "wires": [],
+    "complete": "payload",
+    "targetType": "msg",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false
+  },
+  {
+    "id": "7dba2fbcd20af307",
+    "type": "inject",
+    "z": "cf0897f9fb120494",
+    "name": "Start",
+    "x": 155,
+    "y": 80,
+    "wires": [
+      [
+        "986ba72fa8758dec"
+      ]
+    ],
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "topic": "justvh/notify",
+    "payload": "{\"title\": \"Laundry\", \"icon\": \"laundry\", \"message\": \"Cycle started.\\nCotton · 40 °C\", \"seconds\": 15}",
+    "payloadType": "json",
+    "once": false,
+    "repeat": "",
+    "crontab": ""
+  },
+  {
+    "id": "cef706b0bde1ee3d",
+    "type": "inject",
+    "z": "cf0897f9fb120494",
+    "name": "Pause",
+    "x": 155,
+    "y": 140,
+    "wires": [
+      [
+        "986ba72fa8758dec"
+      ]
+    ],
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "topic": "justvh/notify",
+    "payload": "{\"title\": \"Laundry\", \"icon\": \"laundry\", \"message\": \"Cycle paused.\", \"seconds\": 10}",
+    "payloadType": "json",
+    "once": false,
+    "repeat": "",
+    "crontab": ""
+  },
+  {
+    "id": "4f731674237413c7",
+    "type": "inject",
+    "z": "cf0897f9fb120494",
+    "name": "Finish",
+    "x": 155,
+    "y": 200,
+    "wires": [
+      [
+        "986ba72fa8758dec"
+      ]
+    ],
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "topic": "justvh/notify",
+    "payload": "{\"title\": \"Laundry\", \"icon\": \"laundry\", \"message\": \"Cycle complete.\", \"seconds\": 15}",
+    "payloadType": "json",
+    "once": false,
+    "repeat": "",
+    "crontab": ""
+  }
+]

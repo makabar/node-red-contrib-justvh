@@ -1,0 +1,282 @@
+[
+  {
+    "id": "4210000000000001",
+    "type": "tab",
+    "label": "JusTVH Demo (safe)",
+    "disabled": false,
+    "info": "Configure clients and tokens first. All receivers disabled by default; no real control. Manual injects only."
+  },
+  {
+    "id": "4210000000000002",
+    "type": "justvh-config",
+    "name": "Demo · JusTVH Demo (safe)",
+    "clients": [
+      {
+        "id": "tv1",
+        "name": "Living room",
+        "host": "",
+        "port": 8765,
+        "groups": [
+          "home"
+        ],
+        "enabled": false,
+        "allowActions": true
+      },
+      {
+        "id": "tv2",
+        "name": "Bedroom",
+        "host": "",
+        "port": 8765,
+        "groups": [
+          "home"
+        ],
+        "enabled": false,
+        "allowActions": true
+      }
+    ],
+    "callbackPort": 1880
+  },
+  {
+    "id": "4210000000000003",
+    "type": "inject",
+    "z": "4210000000000001",
+    "name": "Text / washer",
+    "x": 180,
+    "y": 80,
+    "wires": [
+      [
+        "4210000000000010"
+      ]
+    ],
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "{\"icon\": \"laundry\", \"title\": \"Waschmaschine\", \"message\": \"Programm beendet\", \"popupId\": \"demo_washer\", \"mediaType\": \"text\", \"seconds\": 10}",
+    "payloadType": "json"
+  },
+  {
+    "id": "4210000000000004",
+    "type": "inject",
+    "z": "4210000000000001",
+    "name": "Camera / actions (demo)",
+    "x": 180,
+    "y": 140,
+    "wires": [
+      [
+        "4210000000000010"
+      ]
+    ],
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "{\"icon\": \"doorbell\", \"title\": \"Pforte\", \"message\": \"Demo: no relay\", \"status\": \"Tor: geschlossen (Demo)\", \"popupId\": \"demo_gate\", \"mediaType\": \"video\", \"stream\": \"rtsp://camera.invalid/live\", \"aspect\": \"4:3\", \"seconds\": 30, \"actions\": [{\"id\": \"demogate\", \"label\": \"Tor öffnen (Demo)\"}, {\"id\": \"demodoor\", \"label\": \"Pforte (Demo)\"}]}",
+    "payloadType": "json"
+  },
+  {
+    "id": "4210000000000005",
+    "type": "inject",
+    "z": "4210000000000001",
+    "name": "Status update / revoke",
+    "x": 190,
+    "y": 220,
+    "wires": [
+      [
+        "4210000000000020"
+      ]
+    ],
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "{\"popupId\": \"demo_gate\", \"status\": \"Tor: geöffnet (Demo)\", \"message\": \"Status aktualisiert\"}",
+    "payloadType": "json"
+  },
+  {
+    "id": "4210000000000006",
+    "type": "inject",
+    "z": "4210000000000001",
+    "name": "Close demo popup",
+    "x": 190,
+    "y": 260,
+    "wires": [
+      [
+        "4210000000000020"
+      ]
+    ],
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "{\"popupId\": \"demo_gate\", \"kind\": \"close\"}",
+    "payloadType": "json"
+  },
+  {
+    "id": "4210000000000007",
+    "type": "inject",
+    "z": "4210000000000001",
+    "name": "Health check",
+    "x": 180,
+    "y": 340,
+    "wires": [
+      [
+        "4210000000000040"
+      ]
+    ],
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "{}",
+    "payloadType": "json"
+  },
+  {
+    "id": "4210000000000010",
+    "type": "justvh-popup",
+    "z": "4210000000000001",
+    "name": "Popup · dynamic",
+    "x": 480,
+    "y": 110,
+    "wires": [
+      [
+        "4210000000000050"
+      ],
+      [
+        "4210000000000051"
+      ]
+    ],
+    "config": "4210000000000002",
+    "targets": "all",
+    "selected": "",
+    "group": "",
+    "icon": "info",
+    "mediaType": "dynamic",
+    "title": "JusTVH",
+    "message": "",
+    "messageSource": "payload",
+    "status": "",
+    "seconds": 20,
+    "severity": "info",
+    "stream": "",
+    "imageUrl": "",
+    "audio": false,
+    "aspect": "auto",
+    "actionMode": "dynamic",
+    "actions": "[]",
+    "confirm": true
+  },
+  {
+    "id": "4210000000000020",
+    "type": "justvh-update",
+    "z": "4210000000000001",
+    "name": "Update / close",
+    "x": 480,
+    "y": 240,
+    "wires": [
+      [
+        "4210000000000050"
+      ],
+      [
+        "4210000000000051"
+      ]
+    ],
+    "config": "4210000000000002"
+  },
+  {
+    "id": "4210000000000040",
+    "type": "justvh-status",
+    "z": "4210000000000001",
+    "name": "Health",
+    "x": 480,
+    "y": 340,
+    "wires": [
+      [
+        "4210000000000050"
+      ],
+      [
+        "4210000000000051"
+      ]
+    ],
+    "config": "4210000000000002",
+    "targets": "all",
+    "selected": "",
+    "group": ""
+  },
+  {
+    "id": "4210000000000030",
+    "type": "justvh-action",
+    "z": "4210000000000001",
+    "name": "Demo actions → debug only",
+    "x": 480,
+    "y": 420,
+    "wires": [
+      [
+        "4210000000000050"
+      ]
+    ],
+    "config": "4210000000000002",
+    "prefix": "demo_",
+    "actionIds": "demogate,demodoor"
+  },
+  {
+    "id": "4210000000000050",
+    "type": "debug",
+    "z": "4210000000000001",
+    "name": "Result / demo action",
+    "x": 750,
+    "y": 130,
+    "wires": [],
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg"
+  },
+  {
+    "id": "4210000000000051",
+    "type": "debug",
+    "z": "4210000000000001",
+    "name": "Error / partial failure",
+    "x": 750,
+    "y": 220,
+    "wires": [],
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg"
+  }
+]
